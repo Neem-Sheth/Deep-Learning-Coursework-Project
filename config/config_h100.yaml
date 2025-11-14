@@ -1,0 +1,65 @@
+# H100 GPU Optimized Configuration
+# For NVIDIA H100 (94GB) - Can use much larger models and batch sizes
+
+# Model Configuration - Full Size (optimized for H100)
+model:
+  name: "HybridBandSplitTransformer"
+  n_sources: 4  # vocals, drums, bass, other
+  n_bands: 16  # More bands for better frequency resolution
+  hidden_dim: 768  # Larger hidden dimensions
+  n_heads: 12  # More attention heads
+  n_layers: 12  # Deeper network
+  dropout: 0.1
+  use_rope: true
+  rope_dim: 128  # Larger RoPE dimensions
+  
+# Training Configuration - H100 Optimized
+training:
+  batch_size: 16  # Large batch size possible with 94GB
+  learning_rate: 0.0001
+  num_epochs: 100
+  gradient_clip: 5.0
+  early_stopping_patience: 15
+  warmup_steps: 2000
+  weight_decay: 0.00001
+  use_mixed_precision: true  # bf16 on H100 for better performance
+  gradient_accumulation_steps: 1
+  
+# Data Configuration - High Quality
+data:
+  sample_rate: 44100
+  segment_length: 6.0  # Full 6-second segments
+  n_fft: 4096  # High resolution FFT
+  hop_length: 1024
+  win_length: 4096
+  normalize: true
+  augment: true
+  num_workers: 32  # Utilize available CPU cores
+  
+# Loss Configuration
+loss:
+  si_sdr_weight: 1.0
+  spectral_weight: 0.1
+  phase_weight: 0.05
+  mrstft_weight: 0.1
+  
+# Paths
+paths:
+  musdb_root: "./musdb18"
+  checkpoint_dir: "./checkpoints"
+  log_dir: "./logs"
+  
+# Logging
+logging:
+  use_wandb: false
+  project_name: "music-source-separation-h100"
+  log_every: 50
+  save_every: 2  # Save checkpoints every 2 epochs
+  validate_every: 1  # Validate every epoch
+  
+# H100 Specific Optimizations
+hardware:
+  use_tf32: true  # Enable TF32 for H100
+  cudnn_benchmark: true
+  pin_memory: true
+  persistent_workers: true
